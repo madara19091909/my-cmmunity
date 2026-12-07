@@ -1,0 +1,148 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "CPR": {
+      "server_status": {
+        ".read": "(auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'member' || root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) || (auth != null && auth.uid === 'REPLACE_WITH_BRIDGE_UID')",
+        ".write": "auth != null && auth.uid === 'REPLACE_WITH_BRIDGE_UID'",
+        ".validate": "newData.hasChildren(['version','onlineCount','updatedAt'])",
+        "version": {
+          ".validate": "newData.isString()"
+        },
+        "onlineCount": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "player_statistics": {
+        ".read": "(auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'member' || root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) || (auth != null && auth.uid === 'REPLACE_WITH_BRIDGE_UID')",
+        "$id": {
+          ".write": "auth != null && auth.uid === 'REPLACE_WITH_BRIDGE_UID'",
+          ".validate": "newData.hasChildren(['name','kills','deaths'])",
+          "name": {
+            ".validate": "newData.isString()"
+          },
+          "kills": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "deaths": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        ".indexOn": [
+          "kills"
+        ]
+      },
+      "roles": {
+        ".read": "auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "(auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) && (!data.exists() || data.val() === 'member') && (!newData.exists() || (newData.val() === 'member' && root.child('CPR/profiles').child($uid).exists())) && $uid !== 'REPLACE_WITH_BRIDGE_UID'",
+          ".validate": "newData.val() === 'member' || newData.val() === 'admin' || newData.val() === 'owner'"
+        }
+      },
+      "profiles": {
+        ".read": "auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['name','createdAt'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 32"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "live_chat": {
+        ".read": "(auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'member' || root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) && query.orderByChild === 'createdAt' && query.limitToLast != null && query.limitToLast <= 100",
+        ".indexOn": [
+          "createdAt"
+        ],
+        "$id": {
+          ".read": "auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')",
+          ".write": "((auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'member' || root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid) || ((auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) && data.exists() && !newData.exists())",
+          ".validate": "newData.hasChildren(['uid','name','text','source','createdAt'])",
+          "uid": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "name": {
+            ".validate": "newData.val() === root.child('CPR/profiles').child(auth.uid).child('name').val()"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+          },
+          "source": {
+            ".validate": "newData.val() === 'APP'"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "announcement": {
+        ".read": "auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'member' || root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')",
+        ".write": "(auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) && newData.exists()",
+        ".validate": "newData.hasChildren(['text','uid','createdAt'])",
+        "text": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1000"
+        },
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "blocks": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$target": {
+            ".write": "(auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'member' || root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) && auth.uid === $uid && $target !== $uid",
+            ".validate": "newData.val() === true"
+          }
+        }
+      },
+      "reports": {
+        ".read": "auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')",
+        "$uid": {
+          "$id": {
+            ".write": "((auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'member' || root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) && auth.uid === $uid && !data.exists() && newData.exists() && root.child('CPR/live_chat').child($id).exists() && root.child('CPR/live_chat').child($id).child('uid').val() !== auth.uid) || ((auth != null && (root.child('CPR/roles').child(auth.uid).val() === 'admin' || root.child('CPR/roles').child(auth.uid).val() === 'owner')) && data.exists() && !newData.exists())",
+            ".validate": "newData.hasChildren(['messageId','createdAt','reason'])",
+            "messageId": {
+              ".validate": "newData.val() === $id"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+            },
+            "reason": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

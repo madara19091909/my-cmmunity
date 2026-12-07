@@ -1,0 +1,19 @@
+name: cprconnect
+description: CPR Connect - Minecraft Bedrock community by Damar
+publish_to: 'none'
+version: 0.1.0+1
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  firebase_core: ^4.15.2
+  firebase_auth: ^6.7.1
+  firebase_database: ^12.6.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
